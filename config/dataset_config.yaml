@@ -1,0 +1,54 @@
+# ------------------------------------------------------------------
+# Dataset configuration
+# This file drives the entire pipeline. Change these values to adapt
+# the pipeline to a new dataset without touching any Python code.
+# ------------------------------------------------------------------
+
+dataset_name: sales_data
+
+# Columns that MUST be present in the raw file. Pipeline fails fast if missing.
+required_columns:
+  - order_id
+  - customer_id
+  - order_date
+  - amount
+  - region
+  - product_category
+
+# Expected data type for each column. Pipeline will attempt to coerce
+# values into these types and log anything that fails.
+dtypes:
+  order_id: int
+  customer_id: str
+  order_date: datetime
+  amount: float
+  region: str
+  product_category: str
+
+# Columns used to identify duplicate rows.
+dedup_keys:
+  - order_id
+
+# How to handle missing values, per column.
+# Options: mean, median, mode, drop_row, fill_value:<value>, ffill, bfill
+missing_value_strategy:
+  amount: median
+  region: mode
+  product_category: mode
+  customer_id: drop_row
+  order_date: drop_row
+
+# Simple sanity-check ranges. Rows outside these ranges are flagged
+# (logged) but not silently deleted, so a human can review them.
+validation_rules:
+  amount:
+    min: 0
+    max: 1000000
+
+# Output / storage settings
+output:
+  table_name: cleaned_sales_data
+  # "postgres" or "sqlite" -- sqlite is used automatically if no
+  # DATABASE_URL environment variable is set, so you can test the
+  # whole pipeline with zero setup.
+  clean_csv_path: data/cleaned_output.csv
